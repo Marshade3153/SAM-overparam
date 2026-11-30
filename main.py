@@ -63,8 +63,8 @@ def main(argv):
   os.environ["XLA_FLAGS"] = "xla_gpu_deterministic_reductions"
   os.environ["TF_CUDNN_DETERMINISTIC"] = "1"
   
-  if FLAGS.config.optimizer == 'sam':
-    assert (FLAGS.config.rho > 0.0)
+  if FLAGS.config.optimizer in ('sgd', 'sam'):
+    assert FLAGS.config.optimizer != 'sam' or FLAGS.config.rho > 0.0
 
     workdir_suffix = os.path.join(
         'dataset_' + FLAGS.config.dataset,
