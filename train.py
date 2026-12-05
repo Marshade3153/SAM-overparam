@@ -75,7 +75,8 @@ def train_step(state, batch, key, weight_decay, optimizer, rho, loss_type):
     """
     # compute gradient on the whole batch
     (_, (inner_state, logits)), grad = jax.value_and_grad(loss_fn, has_aux=True)(params)
-    grad = dual_vector(grad)
+    if optimizer == 'sam':
+      grad = dual_vector(grad)
     noised_params = jax.tree_map(lambda p, b: p + rho * b, params, grad)
     (_, (_, _)), grad = jax.value_and_grad(
         loss_fn, has_aux=True)(noised_params)
@@ -85,7 +86,7 @@ def train_step(state, batch, key, weight_decay, optimizer, rho, loss_type):
     (_, (new_model_state, logits)), grads = jax.value_and_grad(
         loss_fn, has_aux=True)(
             state.params)
-  elif optimizer == 'sam':  # SAM
+    elif optimizer in ('sam', 'usam'):  # SAM and USAM
     (new_model_state, logits), grads = get_sam_gradient(state.params, rho)
 
   # We manually apply weight decay in this way.
