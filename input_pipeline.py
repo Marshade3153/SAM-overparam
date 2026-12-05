@@ -259,17 +259,17 @@ def create_split(dataset, dataset_builder, batch_size, train, cache=False):
   else:
     if dataset == 'imagenet2012':
       validate_examples = dataset_builder.info.splits['validation'].num_examples
-    elif dataset == 'cifar10' or dataset == 'mnist':
+    elif dataset in ('cifar10', 'cifar100', 'mnist'):
       validate_examples = dataset_builder.info.splits['test'].num_examples
     split_size = validate_examples // jax.process_count()
     start = jax.process_index() * split_size
     if dataset == 'imagenet2012':
       split = f'validation[{start}:{start + split_size}]'
-    elif dataset == 'cifar10' or dataset == 'mnist':
+    elif dataset in ('cifar10', 'cifar100', 'mnist'):
       split = f'test[{start}:{start + split_size}]'
 
   def decode_example(example):
-    if dataset == 'cifar10':
+    if dataset in ('cifar10', 'cifar100'):
       if train:
         return cifar10_process_train_sample(example)
       else:
@@ -288,7 +288,7 @@ def create_split(dataset, dataset_builder, batch_size, train, cache=False):
   num_train_samples = dataset_builder.info.splits['train'].num_examples
 
   
-  if dataset == 'cifar10':
+  if dataset in ('cifar10', 'cifar100'):
     ds = tfds.load(dataset, split=split, **kwargs).cache()
   elif dataset == 'imagenet2012':
     ds = dataset_builder.as_dataset(split=split, decoders={'image': tfds.decode.SkipDecoding(),})
