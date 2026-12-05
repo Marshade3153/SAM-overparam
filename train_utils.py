@@ -80,6 +80,9 @@ def prepare_dataset(config):
   if config.dataset == 'cifar10':
     _, image_size, _, _ = input_shape = (1, 32, 32, 3)
     num_classes = 10
+  elif config.dataset == 'cifar100':
+    _, image_size, _, _ = input_shape = (1, 32, 32, 3)
+    num_classes = 100
   elif config.dataset == 'imagenet2012':
     _, image_size, _, _ = input_shape = (1, 224, 224, 3)
     num_classes = 1000
